@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wisechoe0-gif.github.io/creator-fee-calc/sitemap.xml
