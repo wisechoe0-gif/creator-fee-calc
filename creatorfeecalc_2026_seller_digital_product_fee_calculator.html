@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorFeeCalc — 2026 Seller & Digital Product Fee Calculator</title>
+  <meta name="description" content="Compare 2026 seller fees and net profits across Stripe, Paddle, Payhip, Etsy, Gumroad, and Shopify Basic. Free profit & reverse pricing calculator for digital creators." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom range slider styling for crisp fintech feel */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      margin-top: -6px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all">
+    <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Results copied to clipboard!</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-slate-900">CreatorFeeCalc</span>
+          <span class="ml-1.5 hidden rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 sm:inline-block">2026 Rates</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#faq" class="hidden text-sm font-medium text-slate-600 hover:text-indigo-600 sm:inline-block">2026 Fee Guide</a>
+        <button id="copy-results-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600 active:scale-[0.98] sm:text-sm">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copy Results</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- Hero Section -->
+    <section class="mb-8 text-center">
+      <div class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
+        Updated for 2026 Platform Pricing &amp; MoR Tax Rules
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        2026 Seller &amp; Digital Product Fee Calculator
+      </h1>
+      <p class="mx-auto mt-2.5 max-w-2xl text-sm text-slate-600 sm:text-base">
+        Compare real net profits, processing fees, and Merchant of Record (MoR) tax handling across Stripe, Paddle, Payhip, Etsy, Gumroad, and Shopify Basic.
+      </p>
+    </section>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="mb-6 flex justify-center">
+      <div class="inline-flex w-full max-w-md rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm" role="tablist">
+        <button id="tab-profit" type="button" role="tab" aria-selected="true"
+          class="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition">
+          Profit &amp; Fee Comparison
+        </button>
+        <button id="tab-reverse" type="button" role="tab" aria-selected="false"
+          class="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:text-slate-900">
+          Reverse Price Calculator
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Calculator Grid -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left Column: Inputs Panel -->
+      <aside class="lg:col-span-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-5 flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900" id="input-panel-title">Product &amp; Sales Inputs</h2>
+            <button id="reset-btn" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Reset</button>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Selling Price (Profit Mode) -->
+            <div id="selling-price-group">
+              <label for="selling-price" class="mb-1.5 flex items-center justify-between text-sm font-semibold text-slate-700">
+                <span>Selling Price</span>
+                <span class="text-xs font-normal text-slate-400">USD ($)</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400">$</span>
+                <input id="selling-price" type="number" min="1" max="10000" step="0.5" value="29"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-8 pr-4 text-base font-semibold text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                <button type="button" data-preset-price="9" class="preset-price rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">$9</button>
+                <button type="button" data-preset-price="29" class="preset-price rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">$29</button>
+                <button type="button" data-preset-price="49" class="preset-price rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">$49</button>
+                <button type="button" data-preset-price="99" class="preset-price rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">$99</button>
+              </div>
+            </div>
+
+            <!-- Desired Net Profit (Reverse Mode) -->
+            <div id="desired-profit-group" class="hidden">
+              <label for="desired-profit" class="mb-1.5 flex items-center justify-between text-sm font-semibold text-slate-700">
+                <span>Desired Net Profit / Sale</span>
+                <span class="text-xs font-normal text-slate-400">USD ($)</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400">$</span>
+                <input id="desired-profit" type="number" min="1" max="10000" step="0.5" value="25"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-8 pr-4 text-base font-semibold text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+              </div>
+              <p class="mt-1.5 text-xs text-slate-500">Calculates the exact sticker price needed to pocket this net profit after all platform fees &amp; COGS.</p>
+            </div>
+
+            <!-- Monthly Sales Volume -->
+            <div>
+              <div class="mb-1.5 flex items-center justify-between">
+                <label for="monthly-volume" class="text-sm font-semibold text-slate-700">Monthly Sales Volume</label>
+                <span class="text-xs font-medium text-indigo-600"><span id="volume-badge">50</span> units/mo</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="volume-slider" type="range" min="1" max="500" step="1" value="50" class="w-full" />
+                <input id="monthly-volume" type="number" min="1" max="100000" step="1" value="50"
+                  class="w-20 shrink-0 rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-center text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+              </div>
+            </div>
+
+            <!-- Unit Cost / COGS -->
+            <div>
+              <label for="unit-cogs" class="mb-1.5 flex items-center justify-between text-sm font-semibold text-slate-700">
+                <span>Unit Cost / COGS</span>
+                <span class="text-xs font-normal text-slate-400">$0 for digital</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400">$</span>
+                <input id="unit-cogs" type="number" min="0" max="5000" step="0.5" value="0"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-8 pr-4 text-base font-semibold text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <!-- Optional Toggles -->
+            <div class="space-y-4">
+              <!-- Etsy Offsite Ads -->
+              <div>
+                <label class="mb-1.5 block text-sm font-semibold text-slate-700">Etsy Offsite Ads Fee</label>
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+                  <button type="button" data-etsy-ad="0" class="etsy-ad-btn rounded-lg bg-white py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition">Off (0%)</button>
+                  <button type="button" data-etsy-ad="0.12" class="etsy-ad-btn rounded-lg py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">12% (&gt;$10k)</button>
+                  <button type="button" data-etsy-ad="0.15" class="etsy-ad-btn rounded-lg py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">15% (&lt;$10k)</button>
+                </div>
+              </div>
+
+              <!-- Show Annual Projection -->
+              <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3">
+                <div>
+                  <span class="block text-sm font-semibold text-slate-800">Annual Projection (12 mo)</span>
+                  <span class="text-xs text-slate-500">Multiply monthly figures by 12</span>
+                </div>
+                <label class="relative inline-flex cursor-pointer items-center">
+                  <input id="annual-toggle" type="checkbox" class="peer sr-only" />
+                  <div class="peer h-6 w-11 rounded-full bg-slate-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:bg-indigo-600 peer-checked:after:translate-x-full"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Break-even Insight Box -->
+        <div class="mt-6 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/90 to-white p-5 shadow-sm">
+          <div class="mb-2 flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </span>
+            <h3 class="text-sm font-bold text-slate-900">Shopify Break-Even Insight</h3>
+          </div>
+          <p id="breakeven-text" class="text-xs leading-relaxed text-slate-600">
+            Calculating break-even volume...
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Column: Dynamic Results Dashboard -->
+      <section class="space-y-6 lg:col-span-8">
+
+        <!-- Top Summary Banner -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <!-- Best Platform -->
+            <div class="rounded-xl bg-emerald-50/70 p-4 ring-1 ring-emerald-200/70">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Best for Your Volume</span>
+              <div id="best-platform-name" class="mt-1 text-xl font-extrabold text-slate-900">Stripe Direct</div>
+              <div id="best-platform-sub" class="mt-0.5 text-xs font-medium text-emerald-700">Lowest total fees</div>
+            </div>
+
+            <!-- Net Profit / Lowest Price -->
+            <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/80">
+              <span id="metric-two-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Net Profit</span>
+              <div id="metric-two-value" class="mt-1 text-xl font-extrabold text-emerald-600">$0.00</div>
+              <div id="metric-two-sub" class="mt-0.5 text-xs text-slate-500">After all fees &amp; COGS</div>
+            </div>
+
+            <!-- Annual Savings -->
+            <div class="rounded-xl bg-indigo-50/70 p-4 ring-1 ring-indigo-200/70">
+              <span id="metric-three-label" class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Annual Savings</span>
+              <div id="metric-three-value" class="mt-1 text-xl font-extrabold text-indigo-600">$0.00</div>
+              <div id="metric-three-sub" class="mt-0.5 text-xs text-indigo-700">vs. most expensive platform</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Bar Chart -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="chart-title" class="text-base font-bold text-slate-900">Monthly Net Profit Comparison</h2>
+            <span id="chart-subtitle" class="text-xs font-medium text-slate-500">Higher is better</span>
+          </div>
+          <div id="bar-chart-container" class="space-y-3.5">
+            <!-- Dynamically rendered horizontal bars -->
+          </div>
+        </div>
+
+        <!-- Ad Slot (Responsive Banner) -->
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-100/70 p-4 text-center">
+          <div class="mx-auto flex max-w-2xl flex-col items-center justify-center py-2">
+            <span class="mb-1 rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Advertisement</span>
+            <p class="text-xs font-medium text-slate-500">
+              Responsive Ad Slot (728×90 Desktop / 320×100 Mobile) — Paste your Google AdSense or Sponsor snippet here
+            </p>
+          </div>
+        </div>
+
+        <!-- Detailed Comparison Cards / Table -->
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+            <h2 class="text-base font-bold text-slate-900">Detailed Platform Breakdown</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Sorted from highest net profit (or lowest required price) to lowest.</p>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden overflow-x-auto md:block">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-6 py-3.5">Platform</th>
+                  <th class="px-4 py-3.5 text-right" id="col-head-fee">Fee / Sale</th>
+                  <th class="px-4 py-3.5 text-right" id="col-head-net">Net / Sale</th>
+                  <th class="px-4 py-3.5 text-right" id="col-head-total-fee">Monthly Fees</th>
+                  <th class="px-4 py-3.5 text-right" id="col-head-total-net">Monthly Net</th>
+                  <th class="px-6 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="desktop-table-body" class="divide-y divide-slate-100">
+                <!-- Dynamically rendered rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div id="mobile-cards-container" class="divide-y divide-slate-100 md:hidden">
+            <!-- Dynamically rendered mobile cards -->
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- SEO Section: 2026 Seller Fee Breakdown & FAQ -->
+    <section id="faq" class="mt-14 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="mb-6 max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">2026 Creator Economics Guide</span>
+        <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">2026 Seller Fee Breakdown &amp; FAQ</h2>
+        <p class="mt-2 text-sm text-slate-600">
+          Understanding transaction fees, fixed subscriptions, and Merchant of Record (MoR) tax liability is essential for maximizing your digital product margins in 2026.
+        </p>
+      </div>
+
+      <div class="divide-y divide-slate-200" id="faq-accordion">
+        <!-- FAQ 1 -->
+        <div class="py-4">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between text-left font-semibold text-slate-900 hover:text-indigo-600">
+            <span>What is a Merchant of Record (MoR) and why do Paddle &amp; Gumroad charge more?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="faq-content mt-2.5 hidden text-sm leading-relaxed text-slate-600">
+            A <strong>Merchant of Record (MoR)</strong> like Paddle (5% + $0.50) or Gumroad (10% + $0.50 + card processing) acts as the legal reseller of your digital product. They automatically calculate, collect, and remit global VAT, GST, and US state sales taxes on your behalf. With <strong>Stripe Direct</strong> (2.9% + $0.30), you pay lower fees, but you are legally responsible for registering and filing sales taxes in jurisdictions where you cross tax nexus thresholds.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="py-4">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between text-left font-semibold text-slate-900 hover:text-indigo-600">
+            <span>How are Etsy US fees calculated in 2026?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="faq-content mt-2.5 hidden text-sm leading-relaxed text-slate-600">
+            Every Etsy US sale incurs three base charges: a <strong>$0.20 listing fee</strong>, a <strong>6.5% transaction fee</strong>, and <strong>3.0% + $0.25</strong> for Etsy Payments processing (totaling 9.5% + $0.45 per sale). If a buyer clicks an Etsy Offsite Ad and purchases within 30 days, Etsy adds an additional <strong>15% fee</strong> (or <strong>12%</strong> if your shop earned over $10,000 in the past 12 months).
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="py-4">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between text-left font-semibold text-slate-900 hover:text-indigo-600">
+            <span>When is Shopify Basic ($29/mo) cheaper than Gumroad or Etsy?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="faq-content mt-2.5 hidden text-sm leading-relaxed text-slate-600">
+            Shopify Basic charges a flat <strong>$29/month</strong> subscription plus <strong>2.9% + $0.30</strong> per transaction. Because its percentage fee is much lower than Gumroad (12.9% + $0.80) or Etsy (9.5% + $0.45), Shopify quickly becomes cheaper once your monthly revenue passes roughly <strong>$300–$450/month</strong>. Use the Break-Even Insight box above to see your exact unit threshold.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="py-4">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between text-left font-semibold text-slate-900 hover:text-indigo-600">
+            <span>How does the Reverse Price Calculator work?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="faq-content mt-2.5 hidden text-sm leading-relaxed text-slate-600">
+            Instead of guessing how much to mark up your product to cover platform fees, the Reverse Price Calculator solves the exact algebraic formula: <code>Price = (Desired Profit + COGS + Fixed Fee + Amortized Monthly Fee) / (1 - Percentage Fee)</code>. This guarantees you take home your exact target profit on every single sale.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-200 bg-white py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+      <p>&copy; 2026 CreatorFeeCalc. Fee estimates are for informational purposes; verify latest terms on each platform.</p>
+      <div class="flex items-center gap-4">
+        <span>Built for Digital Creators &amp; Indie Sellers</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * CreatorFeeCalc — 2026 Seller & Digital Product Fee Calculator
+     * Pure vanilla JavaScript, zero external runtime dependencies beyond Tailwind CSS.
+     */
+
+    // 1. Platform Definitions (2026 Accurate Rates)
+    const PLATFORMS = [
+      {
+        id: 'stripe',
+        name: 'Stripe Direct',
+        shortName: 'Stripe',
+        pctFee: 0.029,
+        fixedFee: 0.30,
+        monthlyFee: 0,
+        badge: 'DIY Tax',
+        badgeType: 'neutral',
+        note: '2.9% + $0.30 • You handle sales tax',
+        url: 'https://stripe.com',
+      },
+      {
+        id: 'paddle',
+        name: 'Paddle (MoR)',
+        shortName: 'Paddle',
+        pctFee: 0.05,
+        fixedFee: 0.50,
+        monthlyFee: 0,
+        badge: 'MoR Tax Included',
+        badgeType: 'mor',
+        note: '5.0% + $0.50 • Global VAT/Tax handled',
+        url: 'https://www.paddle.com',
+      },
+      {
+        id: 'payhip',
+        name: 'Payhip (Free)',
+        shortName: 'Payhip',
+        pctFee: 0.079, // 5.0% platform + 2.9% card processing
+        fixedFee: 0.30,
+        monthlyFee: 0,
+        badge: 'EU/UK VAT',
+        badgeType: 'neutral',
+        note: '5.0% + 2.9% + $0.30 • $0/mo',
+        url: 'https://payhip.com',
+      },
+      {
+        id: 'etsy',
+        name: 'Etsy (US)',
+        shortName: 'Etsy',
+        pctFee: 0.095, // 6.5% transaction + 3.0% payment processing
+        fixedFee: 0.45, // $0.20 listing + $0.25 payment processing
+        monthlyFee: 0,
+        badge: 'Marketplace',
+        badgeType: 'neutral',
+        note: '$0.20 + 6.5% + 3.0% + $0.25',
+        url: 'https://www.etsy.com/sell',
+      },
+      {
+        id: 'gumroad',
+        name: 'Gumroad (Direct)',
+        shortName: 'Gumroad',
+        pctFee: 0.129, // 10.0% Gumroad + 2.9% card processing
+        fixedFee: 0.80, // $0.50 + $0.30 card processing
+        monthlyFee: 0,
+        badge: 'MoR Tax Included',
+        badgeType: 'mor',
+        note: '10% + $0.50 + 2.9% + $0.30 • MoR',
+        url: 'https://gumroad.com',
+      },
+      {
+        id: 'shopify',
+        name: 'Shopify Basic',
+        shortName: 'Shopify',
+        pctFee: 0.029,
+        fixedFee: 0.30,
+        monthlyFee: 29,
+        badge: 'DIY Tax',
+        badgeType: 'neutral',
+        note: '$29/mo + 2.9% + $0.30 per sale',
+        url: 'https://www.shopify.com',
+      },
+    ];
+
+    // 2. Application State
+    const state = {
+      mode: 'profit', // 'profit' | 'reverse'
+      sellingPrice: 29,
+      desiredProfit: 25,
+      monthlyVolume: 50,
+      unitCogs: 0,
+      etsyOffsiteAdRate: 0, // 0, 0.12, 0.15
+      showAnnual: false,
+    };
+
+    // 3. DOM Elements
+    const el = {
+      tabProfit: document.getElementById('tab-profit'),
+      tabReverse: document.getElementById('tab-reverse'),
+      sellingPriceGroup: document.getElementById('selling-price-group'),
+      desiredProfitGroup: document.getElementById('desired-profit-group'),
+      sellingPrice: document.getElementById('selling-price'),
+      desiredProfit: document.getElementById('desired-profit'),
+      volumeSlider: document.getElementById('volume-slider'),
+      monthlyVolume: document.getElementById('monthly-volume'),
+      volumeBadge: document.getElementById('volume-badge'),
+      unitCogs: document.getElementById('unit-cogs'),
+      annualToggle: document.getElementById('annual-toggle'),
+      resetBtn: document.getElementById('reset-btn'),
+      copyResultsBtn: document.getElementById('copy-results-btn'),
+      bestPlatformName: document.getElementById('best-platform-name'),
+      bestPlatformSub: document.getElementById('best-platform-sub'),
+      metricTwoLabel: document.getElementById('metric-two-label'),
+      metricTwoValue: document.getElementById('metric-two-value'),
+      metricTwoSub: document.getElementById('metric-two-sub'),
+      metricThreeLabel: document.getElementById('metric-three-label'),
+      metricThreeValue: document.getElementById('metric-three-value'),
+      metricThreeSub: document.getElementById('metric-three-sub'),
+      chartTitle: document.getElementById('chart-title'),
+      chartSubtitle: document.getElementById('chart-subtitle'),
+      barChartContainer: document.getElementById('bar-chart-container'),
+      desktopTableBody: document.getElementById('desktop-table-body'),
+      mobileCardsContainer: document.getElementById('mobile-cards-container'),
+      colHeadFee: document.getElementById('col-head-fee'),
+      colHeadNet: document.getElementById('col-head-net'),
+      colHeadTotalFee: document.getElementById('col-head-total-fee'),
+      colHeadTotalNet: document.getElementById('col-head-total-net'),
+      breakevenText: document.getElementById('breakeven-text'),
+      toast: document.getElementById('toast'),
+      toastMessage: document.getElementById('toast-message'),
+    };
+
+    // Currency & Number Formatters
+    const fmtCurrency = (val) => {
+      const sign = val < 0 ? '-' : '';
+      return `${sign}$${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+
+    const fmtPct = (val) => `${(val * 100).toFixed(1)}%`;
+
+    // 4. Core Calculation Engine
+    function calculateResults() {
+      const vol = Math.max(1, Number(state.monthlyVolume) || 1);
+      const cogs = Math.max(0, Number(state.unitCogs) || 0);
+      const multiplier = state.showAnnual ? 12 : 1;
+
+      return PLATFORMS.map((p) => {
+        const effectivePct = p.id === 'etsy' ? p.pctFee + state.etsyOffsiteAdRate : p.pctFee;
+        const amortizedMonthly = p.monthlyFee / vol;
+
+        if (state.mode === 'profit') {
+          const price = Math.max(0.01, Number(state.sellingPrice) || 0.01);
+          const feePerSale = price * effectivePct + p.fixedFee + amortizedMonthly;
+          const feePctOfPrice = feePerSale / price;
+          const netPerSale = price - cogs - feePerSale;
+          const totalFees = (price * effectivePct + p.fixedFee) * vol + p.monthlyFee;
+          const totalNet = netPerSale * vol;
+
+          return {
+            ...p,
+            effectivePct,
+            price,
+            feePerSale,
+            feePctOfPrice,
+            netPerSale,
+            periodFees: totalFees * multiplier,
+            periodNet: totalNet * multiplier,
+            annualNet: totalNet * 12,
+          };
+        } else {
+          // Reverse Price Mode: P = (DesiredProfit + COGS + FixedFee + AmortizedMonthly) / (1 - effectivePct)
+          const targetNet = Math.max(0.01, Number(state.desiredProfit) || 0.01);
+          const requiredPrice = (targetNet + cogs + p.fixedFee + amortizedMonthly) / (1 - effectivePct);
+          const feePerSale = requiredPrice * effectivePct + p.fixedFee + amortizedMonthly;
+          const feePctOfPrice = feePerSale / requiredPrice;
+          const totalFees = (requiredPrice * effectivePct + p.fixedFee) * vol + p.monthlyFee;
+          const totalNet = targetNet * vol;
+
+          return {
+            ...p,
+            effectivePct,
+            price: requiredPrice,
+            feePerSale,
+            feePctOfPrice,
+            netPerSale: targetNet,
+            periodFees: totalFees * multiplier,
+            periodNet: totalNet * multiplier,
+            annualFees: totalFees * 12,
+          };
+        }
+      });
+    }
+
+    // 5. Break-Even Insight Calculation
+    function updateBreakEvenInsight() {
+      const price = state.mode === 'profit'
+        ? Math.max(1, Number(state.sellingPrice) || 1)
+        : Math.max(1, Number(state.desiredProfit) || 1);
+
+      // Compare Shopify ($29/mo + 2.9% + $0.30) vs Etsy and Gumroad
+      const shopifyVar = price * 0.029 + 0.30;
+      const etsyPct = 0.095 + state.etsyOffsiteAdRate;
+      const etsyVar = price * etsyPct + 0.45;
+      const gumroadVar = price * 0.129 + 0.80;
+
+      const etsyDiff = etsyVar - shopifyVar;
+      const gumroadDiff = gumroadVar - shopifyVar;
+
+      const etsyBreakEven = etsyDiff > 0 ? Math.ceil(29 / etsyDiff) : null;
+      const gumroadBreakEven = gumroadDiff > 0 ? Math.ceil(29 / gumroadDiff) : null;
+
+      const adLabel = state.etsyOffsiteAdRate > 0 ? ` (with ${Math.round(state.etsyOffsiteAdRate * 100)}% Offsite Ads)` : '';
+
+      el.breakevenText.innerHTML = `
+        At a <strong>${fmtCurrency(price)}</strong> price point, <strong>Shopify Basic ($29/mo)</strong> becomes cheaper than:
+        <ul class="mt-2 space-y-1 list-disc pl-4">
+          <li><strong>Gumroad</strong> at <span class="font-bold text-indigo-700">${gumroadBreakEven ? gumroadBreakEven + ' sales/mo' : 'N/A'}</span> (${fmtCurrency((gumroadBreakEven || 0) * price)}/mo rev)</li>
+          <li><strong>Etsy${adLabel}</strong> at <span class="font-bold text-indigo-700">${etsyBreakEven ? etsyBreakEven + ' sales/mo' : 'N/A'}</span> (${fmtCurrency((etsyBreakEven || 0) * price)}/mo rev)</li>
+        </ul>
+      `;
+    }
+
+    // 6. Render UI
+    function render() {
+      try {
+        const results = calculateResults();
+        const periodLabel = state.showAnnual ? 'Annual' : 'Monthly';
+
+        // Sort: Profit mode -> highest periodNet first; Reverse mode -> lowest required price first
+        if (state.mode === 'profit') {
+          results.sort((a, b) => b.periodNet - a.periodNet);
+        } else {
+          results.sort((a, b) => a.price - b.price);
+        }
+
+        const best = results[0];
+        const worst = results[results.length - 1];
+
+        // Update Top Summary Banner
+        el.bestPlatformName.textContent = best.name;
+        if (state.mode === 'profit') {
+          el.bestPlatformSub.textContent = `${fmtPct(best.feePctOfPrice)} effective fee rate`;
+          el.metricTwoLabel.textContent = `${periodLabel} Net Profit`;
+          el.metricTwoValue.textContent = fmtCurrency(best.periodNet);
+          el.metricTwoSub.textContent = `${fmtCurrency(best.netPerSale)} net per sale`;
+
+          const annualSavings = best.annualNet - worst.annualNet;
+          el.metricThreeLabel.textContent = 'Annual Savings';
+          el.metricThreeValue.textContent = fmtCurrency(annualSavings);
+          el.metricThreeSub.textContent = `vs. ${worst.shortName} (${fmtCurrency(worst.annualNet)}/yr)`;
+        } else {
+          el.bestPlatformSub.textContent = `Lowest sticker price required`;
+          el.metricTwoLabel.textContent = 'Lowest Required Price';
+          el.metricTwoValue.textContent = fmtCurrency(best.price);
+          el.metricTwoSub.textContent = `To net ${fmtCurrency(best.netPerSale)} per sale`;
+
+          const annualFeeSavings = worst.annualFees - best.annualFees;
+          el.metricThreeLabel.textContent = 'Annual Fee Savings';
+          el.metricThreeValue.textContent = fmtCurrency(annualFeeSavings);
+          el.metricThreeSub.textContent = `vs. ${worst.shortName} (${fmtCurrency(worst.price)} price)`;
+        }
+
+        // Update Chart Headers
+        el.chartTitle.textContent = state.mode === 'profit'
+          ? `${periodLabel} Net Profit Comparison`
+          : 'Required Selling Price Comparison';
+        el.chartSubtitle.textContent = state.mode === 'profit' ? 'Higher is better' : 'Lower is more competitive';
+
+        // Render Horizontal Bar Chart
+        const maxVal = state.mode === 'profit'
+          ? Math.max(...results.map((r) => Math.max(0, r.periodNet)), 1)
+          : Math.max(...results.map((r) => r.price), 1);
+
+        el.barChartContainer.innerHTML = results.map((r, idx) => {
+          const val = state.mode === 'profit' ? r.periodNet : r.price;
+          const pctWidth = Math.max(4, Math.min(100, (Math.max(0, val) / maxVal) * 100));
+          const isBest = idx === 0;
+          const barColor = isBest
+            ? 'bg-emerald-500'
+            : (state.mode === 'profit' && val < 0 ? 'bg-rose-500' : 'bg-indigo-500/85');
+
+          return `
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs sm:text-sm">
+                <div class="flex items-center gap-2 font-semibold text-slate-800">
+                  <span>${r.name}</span>
+                  ${isBest ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">BEST</span>' : ''}
+                </div>
+                <span class="font-bold ${isBest ? 'text-emerald-600' : 'text-slate-700'}">${fmtCurrency(val)}</span>
+              </div>
+              <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${pctWidth}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Update Table Column Headers
+        el.colHeadFee.textContent = 'Fee / Sale';
+        el.colHeadNet.textContent = state.mode === 'profit' ? 'Net / Sale' : 'Required Price';
+        el.colHeadTotalFee.textContent = `${periodLabel} Fees`;
+        el.colHeadTotalNet.textContent = `${periodLabel} Net`;
+
+        // Render Desktop Table
+        el.desktopTableBody.innerHTML = results.map((r, idx) => {
+          const isBest = idx === 0;
+          const badgeClass = r.badgeType === 'mor'
+            ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70'
+            : 'bg-slate-100 text-slate-600';
+
+          return `
+            <tr class="${isBest ? 'bg-emerald-50/30' : 'hover:bg-slate-50/80'} transition">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900">${r.name}</span>
+                  <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold ${badgeClass}">${r.badge}</span>
+                </div>
+                <div class="mt-0.5 text-xs text-slate-500">${r.note}${r.id === 'etsy' && state.etsyOffsiteAdRate > 0 ? ` + ${Math.round(state.etsyOffsiteAdRate * 100)}% Ad` : ''}</div>
+              </td>
+              <td class="px-4 py-4 text-right">
+                <div class="font-semibold text-rose-500">-${fmtCurrency(r.feePerSale)}</div>
+                <div class="text-xs text-slate-400">${fmtPct(r.feePctOfPrice)}</div>
+              </td>
+              <td class="px-4 py-4 text-right font-bold ${state.mode === 'profit' ? 'text-emerald-600' : 'text-indigo-600'}">
+                ${state.mode === 'profit' ? fmtCurrency(r.netPerSale) : fmtCurrency(r.price)}
+              </td>
+              <td class="px-4 py-4 text-right font-medium text-rose-500">
+                -${fmtCurrency(r.periodFees)}
+              </td>
+              <td class="px-4 py-4 text-right font-extrabold text-slate-900">
+                ${fmtCurrency(r.periodNet)}
+              </td>
+              <td class="px-6 py-4 text-right">
+                <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center rounded-xl ${isBest ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600'} px-3 py-1.5 text-xs font-semibold shadow-sm transition">
+                  Start with ${r.shortName} &rarr;
+                </a>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render Mobile Cards
+        el.mobileCardsContainer.innerHTML = results.map((r, idx) => {
+          const isBest = idx === 0;
+          const badgeClass = r.badgeType === 'mor'
+            ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70'
+            : 'bg-slate-100 text-slate-600';
+
+          return `
+            <div class="p-4 ${isBest ? 'bg-emerald-50/30' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900">${r.name}</span>
+                    <span class="rounded-md px-2 py-0.5 text-[10px] font-semibold ${badgeClass}">${r.badge}</span>
+                  </div>
+                  <p class="mt-0.5 text-xs text-slate-500">${r.note}</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-medium text-slate-500">${state.mode === 'profit' ? periodLabel + ' Net' : 'Req. Price'}</div>
+                  <div class="text-base font-extrabold ${isBest ? 'text-emerald-600' : 'text-slate-900'}">
+                    ${state.mode === 'profit' ? fmtCurrency(r.periodNet) : fmtCurrency(r.price)}
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center text-xs">
+                <div>
+                  <span class="block text-slate-400">Fee/Sale</span>
+                  <span class="font-semibold text-rose-500">-${fmtCurrency(r.feePerSale)}</span>
+                </div>
+                <div>
+                  <span class="block text-slate-400">${state.mode === 'profit' ? 'Net/Sale' : 'Fee %'}</span>
+                  <span class="font-semibold text-slate-800">${state.mode === 'profit' ? fmtCurrency(r.netPerSale) : fmtPct(r.feePctOfPrice)}</span>
+                </div>
+                <div>
+                  <span class="block text-slate-400">${periodLabel} Fees</span>
+                  <span class="font-semibold text-rose-500">-${fmtCurrency(r.periodFees)}</span>
+                </div>
+              </div>
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+                class="mt-3 flex w-full items-center justify-center rounded-xl ${isBest ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700'} py-2 text-xs font-semibold shadow-sm">
+                Start with ${r.shortName} &rarr;
+              </a>
+            </div>
+          `;
+        }).join('');
+
+        updateBreakEvenInsight();
+      } catch (err) {
+        console.error('Calculation error:', err);
+      }
+    }
+
+    // 7. Copy Results Helper (iframe-safe using document.execCommand)
+    function copyResultsToClipboard() {
+      const results = calculateResults();
+      const periodLabel = state.showAnnual ? 'Annual' : 'Monthly';
+      if (state.mode === 'profit') {
+        results.sort((a, b) => b.periodNet - a.periodNet);
+      } else {
+        results.sort((a, b) => a.price - b.price);
+      }
+
+      const header = state.mode === 'profit'
+        ? `CreatorFeeCalc (2026) — Price: ${fmtCurrency(state.sellingPrice)} | Vol: ${state.monthlyVolume}/mo | COGS: ${fmtCurrency(state.unitCogs)}`
+        : `CreatorFeeCalc (2026) Reverse Mode — Target Net: ${fmtCurrency(state.desiredProfit)}/sale | Vol: ${state.monthlyVolume}/mo`;
+
+      const lines = results.map((r, i) =>
+        `${i + 1}. ${r.name}: ${state.mode === 'profit' ? `${periodLabel} Net ${fmtCurrency(r.periodNet)}` : `Req. Price ${fmtCurrency(r.price)}`} (Fee: ${fmtCurrency(r.feePerSale)}/sale)`
+      );
+
+      const text = `${header}\n${lines.join('\n')}`;
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Results copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy results.');
+      }
+    }
+
+    function showToast(msg) {
+      el.toastMessage.textContent = msg;
+      el.toast.classList.remove('hidden');
+      el.toast.classList.add('flex');
+      setTimeout(() => {
+        el.toast.classList.add('hidden');
+        el.toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // 8. Event Listeners
+    function setMode(mode) {
+      state.mode = mode;
+      if (mode === 'profit') {
+        el.tabProfit.className = 'flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition';
+        el.tabReverse.className = 'flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:text-slate-900';
+        el.sellingPriceGroup.classList.remove('hidden');
+        el.desiredProfitGroup.classList.add('hidden');
+      } else {
+        el.tabReverse.className = 'flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition';
+        el.tabProfit.className = 'flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:text-slate-900';
+        el.sellingPriceGroup.classList.add('hidden');
+        el.desiredProfitGroup.classList.remove('hidden');
+      }
+      render();
+    }
+
+    el.tabProfit.addEventListener('click', () => setMode('profit'));
+    el.tabReverse.addEventListener('click', () => setMode('reverse'));
+
+    el.sellingPrice.addEventListener('input', (e) => {
+      state.sellingPrice = parseFloat(e.target.value) || 0;
+      render();
+    });
+
+    el.desiredProfit.addEventListener('input', (e) => {
+      state.desiredProfit = parseFloat(e.target.value) || 0;
+      render();
+    });
+
+    el.volumeSlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10) || 1;
+      state.monthlyVolume = val;
+      el.monthlyVolume.value = val;
+      el.volumeBadge.textContent = val;
+      render();
+    });
+
+    el.monthlyVolume.addEventListener('input', (e) => {
+      const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+      state.monthlyVolume = val;
+      el.volumeSlider.value = Math.min(500, val);
+      el.volumeBadge.textContent = val;
+      render();
+    });
+
+    el.unitCogs.addEventListener('input', (e) => {
+      state.unitCogs = parseFloat(e.target.value) || 0;
+      render();
+    });
+
+    el.annualToggle.addEventListener('change', (e) => {
+      state.showAnnual = e.target.checked;
+      render();
+    });
+
+    document.querySelectorAll('.preset-price').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = parseFloat(btn.dataset.presetPrice);
+        state.sellingPrice = val;
+        el.sellingPrice.value = val;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.etsy-ad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.etsyOffsiteAdRate = parseFloat(btn.dataset.etsyAd);
+        document.querySelectorAll('.etsy-ad-btn').forEach((b) => {
+          b.className = 'etsy-ad-btn rounded-lg py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900';
+        });
+        btn.className = 'etsy-ad-btn rounded-lg bg-white py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition';
+        render();
+      });
+    });
+
+    el.resetBtn.addEventListener('click', () => {
+      state.sellingPrice = 29;
+      state.desiredProfit = 25;
+      state.monthlyVolume = 50;
+      state.unitCogs = 0;
+      state.etsyOffsiteAdRate = 0;
+      state.showAnnual = false;
+
+      el.sellingPrice.value = 29;
+      el.desiredProfit.value = 25;
+      el.monthlyVolume.value = 50;
+      el.volumeSlider.value = 50;
+      el.volumeBadge.textContent = 50;
+      el.unitCogs.value = 0;
+      el.annualToggle.checked = false;
+
+      document.querySelectorAll('.etsy-ad-btn').forEach((b) => {
+        const isZero = b.dataset.etsyAd === '0';
+        b.className = isZero
+          ? 'etsy-ad-btn rounded-lg bg-white py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition'
+          : 'etsy-ad-btn rounded-lg py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900';
+      });
+      render();
+    });
+
+    el.copyResultsBtn.addEventListener('click', copyResultsToClipboard);
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const content = trigger.nextElementSibling;
+        const icon = trigger.querySelector('.faq-icon');
+        content.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+      });
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
